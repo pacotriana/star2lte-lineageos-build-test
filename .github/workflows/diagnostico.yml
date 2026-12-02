@@ -1,0 +1,28 @@
+name: Diagnostico del servidor
+
+on:
+  workflow_dispatch:
+
+jobs:
+  diagnostico:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Comprobar sistema
+        run: |
+          echo "=== SISTEMA OPERATIVO ==="
+          lsb_release -a
+
+          echo "=== PROCESADOR ==="
+          nproc
+          lscpu | grep -E "Model name|CPU\(s\)"
+
+          echo "=== MEMORIA RAM ==="
+          free -h
+
+          echo "=== ESPACIO EN DISCO ==="
+          df -h /
+
+          echo "=== VERSION DE HERRAMIENTAS ==="
+          git --version
+          python3 --version
