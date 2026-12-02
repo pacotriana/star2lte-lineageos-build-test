@@ -1,0 +1,37 @@
+
+name: Diagnostico de herramientas
+
+on:
+  workflow_dispatch:
+
+jobs:
+  herramientas:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Comprobar almacenamiento y herramientas
+        run: |
+          echo "=== DIRECTORIO DE TRABAJO ==="
+          echo "$GITHUB_WORKSPACE"
+          df -h "$GITHUB_WORKSPACE"
+
+          echo "=== ESPACIO DE INODOS ==="
+          df -i "$GITHUB_WORKSPACE"
+
+          echo "=== JAVA ==="
+          java -version || true
+
+          echo "=== GCC ==="
+          gcc --version || true
+
+          echo "=== CLANG ==="
+          clang --version || true
+
+          echo "=== MAKE ==="
+          make --version || true
+
+          echo "=== CCACHE ==="
+          ccache --version || true
+
+          echo "=== REPO ==="
+          repo --version || true
