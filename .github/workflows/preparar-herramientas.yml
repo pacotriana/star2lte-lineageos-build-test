@@ -1,0 +1,29 @@
+name: Preparar herramientas Android
+
+on:
+  workflow_dispatch:
+
+jobs:
+  preparar:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Instalar herramientas
+        run: |
+          echo "=== ACTUALIZAR PAQUETES ==="
+          sudo apt-get update
+
+          echo "=== INSTALAR REPO Y CCACHE ==="
+          sudo apt-get install -y repo ccache
+
+          echo "=== COMPROBAR REPO ==="
+          repo --version
+
+          echo "=== COMPROBAR CCACHE ==="
+          ccache --version
+
+          echo "=== COMPROBAR JAVA ==="
+          java -version
+
+          echo "=== COMPROBAR ESPACIO FINAL ==="
+          df -h /
