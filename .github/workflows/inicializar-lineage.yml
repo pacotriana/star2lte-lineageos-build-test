@@ -1,0 +1,29 @@
+name: Inicializar LineageOS 20
+
+on:
+  workflow_dispatch:
+
+jobs:
+  inicializar:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Instalar herramientas
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y repo git-lfs
+
+      - name: Inicializar repositorio LineageOS
+        run: |
+          echo "=== CREAR DIRECTORIO DE TRABAJO ==="
+          mkdir -p ~/android/lineage
+          cd ~/android/lineage
+
+          echo "=== INICIALIZAR LINEAGEOS 20.0 ==="
+          repo init -u https://github.com/LineageOS/android.git -b lineage-20.0 --git-lfs --no-clone-bundle
+
+          echo "=== COMPROBAR MANIFIESTO ==="
+          ls -l .repo/manifest.xml
+          grep -E '<remote|<default' .repo/manifests/default.xml | head -n 5
+
+          echo "=== INICIALIZACION COMPLETADA ==="
