@@ -1,0 +1,38 @@
+name: Inspeccionar arbol Galaxy S9 Plus
+
+on:
+  workflow_dispatch:
+
+jobs:
+  inspeccionar:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Descargar arbol del dispositivo
+        run: |
+          echo "=== DESCARGAR ARBOL STAR2LTE ==="
+          git clone --depth 1 --single-branch -b lineage-20 https://github.com/LineageOS/android_device_samsung_star2lte.git star2lte-tree
+
+      - name: Examinar configuracion
+        run: |
+          cd star2lte-tree
+
+          echo "=== ARCHIVOS PRINCIPALES ==="
+          ls -la
+
+          echo "=== DEPENDENCIAS ==="
+          if [ -f lineage.dependencies ]; then
+            cat lineage.dependencies
+          else
+            echo "No existe lineage.dependencies"
+          fi
+
+          echo "=== CONFIGURACION DEL PRODUCTO ==="
+          if [ -f AndroidProducts.mk ]; then
+            cat AndroidProducts.mk
+          fi
+
+          echo "=== TAMANO DESCARGADO ==="
+          du -sh .
+
+          echo "=== INSPECCION FINALIZADA ==="
