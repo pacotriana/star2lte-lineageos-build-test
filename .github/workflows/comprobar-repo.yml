@@ -8,6 +8,11 @@ jobs:
     runs-on: ubuntu-24.04
 
     steps:
+      - name: Instalar herramientas
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y repo ccache
+
       - name: Comprobar funcionamiento de Repo
         run: |
           echo "=== VERSION DEL LANZADOR ==="
