@@ -1,0 +1,34 @@
+name: Inspeccionar kernel Exynos 9810
+
+on:
+  workflow_dispatch:
+
+jobs:
+  inspeccionar:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Descargar repositorio del kernel
+        run: |
+          echo "=== DESCARGAR KERNEL EXYNOS9810 ==="
+          git clone --depth 1 --single-branch -b lineage-20 https://github.com/LineageOS/android_kernel_samsung_exynos9810.git kernel-exynos9810
+
+      - name: Examinar archivos
+        run: |
+          cd kernel-exynos9810
+
+          echo "=== ARCHIVOS PRINCIPALES ==="
+          ls -la
+
+          echo "=== VERSION DEL KERNEL ==="
+          if [ -f Makefile ]; then
+            head -n 5 Makefile
+          fi
+
+          echo "=== CARPETAS PRINCIPALES ==="
+          ls -d */ 2>/dev/null | head -n 20
+
+          echo "=== TAMANO DESCARGADO ==="
+          du -sh .
+
+          echo "=== INSPECCION FINALIZADA ==="
