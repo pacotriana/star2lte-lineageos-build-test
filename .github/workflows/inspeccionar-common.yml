@@ -1,0 +1,36 @@
+name: Inspeccionar configuracion comun Exynos 9810
+
+on:
+  workflow_dispatch:
+
+jobs:
+  inspeccionar:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Descargar repositorio comun
+        run: |
+          echo "=== DESCARGAR EXYNOS9810-COMMON ==="
+          git clone --depth 1 --single-branch -b lineage-20 https://github.com/LineageOS/android_device_samsung_exynos9810-common.git exynos9810-common
+
+      - name: Examinar archivos
+        run: |
+          cd exynos9810-common
+
+          echo "=== ARCHIVOS PRINCIPALES ==="
+          ls -la
+
+          echo "=== DEPENDENCIAS ==="
+          if [ -f lineage.dependencies ]; then
+            cat lineage.dependencies
+          else
+            echo "No existe lineage.dependencies"
+          fi
+
+          echo "=== ARCHIVOS DE CONFIGURACION ==="
+          find . -maxdepth 1 -type f \( -name "*.mk" -o -name "*.bp" \) -printf "%f\n"
+
+          echo "=== TAMANO DESCARGADO ==="
+          du -sh .
+
+          echo "=== INSPECCION FINALIZADA ==="
