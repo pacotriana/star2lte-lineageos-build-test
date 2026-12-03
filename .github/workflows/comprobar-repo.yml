@@ -1,0 +1,26 @@
+name: Comprobar herramienta Repo
+
+on:
+  workflow_dispatch:
+
+jobs:
+  comprobar:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Comprobar funcionamiento de Repo
+        run: |
+          echo "=== VERSION DEL LANZADOR ==="
+          repo --version
+
+          echo "=== AYUDA DEL COMANDO INIT ==="
+          repo help init
+
+          echo "=== COMPROBAR CCACHE ==="
+          ccache -s
+
+          echo "=== COMPROBAR JAVA ==="
+          java -version
+
+          echo "=== ESPACIO DISPONIBLE ==="
+          df -h /
