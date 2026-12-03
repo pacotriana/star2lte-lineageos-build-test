@@ -1,10 +1,10 @@
-name: Inicializar LineageOS 20
+name: Analizar manifiesto LineageOS 20
 
 on:
   workflow_dispatch:
 
 jobs:
-  inicializar:
+  analizar:
     runs-on: ubuntu-24.04
 
     steps:
@@ -13,17 +13,30 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y repo git-lfs
 
-      - name: Inicializar repositorio LineageOS
+      - name: Inicializar LineageOS
         run: |
-          echo "=== CREAR DIRECTORIO DE TRABAJO ==="
           mkdir -p ~/android/lineage
           cd ~/android/lineage
 
-          echo "=== INICIALIZAR LINEAGEOS 20.0 ==="
           repo init -u https://github.com/LineageOS/android.git -b lineage-20.0 --git-lfs --no-clone-bundle
 
-          echo "=== COMPROBAR MANIFIESTO ==="
-          ls -l .repo/manifest.xml
-          grep -E '<remote|<default' .repo/manifests/default.xml | head -n 5
+      - name: Analizar manifiesto
+        run: |
+          cd ~/android/lineage
 
-          echo "=== INICIALIZACION COMPLETADA ==="
+          echo "=== GENERAR MANIFIESTO COMPLETO ==="
+          repo manifest -o /tmp/lineage-manifest.xml
+
+          echo "=== NUMERO DE PROYECTOS ==="
+          grep -c '<project ' /tmp/lineage-manifest.xml
+
+          echo "=== PRIMEROS PROYECTOS ==="
+          grep '<project ' /tmp/lineage-manifest.xml | head -n 15
+
+          echo "=== TAMANO DEL DIRECTORIO REPO ==="
+          du -sh .repo
+
+          echo "=== ESPACIO DISPONIBLE ==="
+          df -h /
+
+          echo "=== ANALISIS FINALIZADO ==="
