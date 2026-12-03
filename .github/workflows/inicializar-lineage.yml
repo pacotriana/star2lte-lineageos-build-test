@@ -1,10 +1,10 @@
-name: Analizar manifiesto LineageOS 20
+name: Comprobar integracion Galaxy S9 Plus
 
 on:
   workflow_dispatch:
 
 jobs:
-  analizar:
+  comprobar:
     runs-on: ubuntu-24.04
 
     steps:
@@ -20,23 +20,20 @@ jobs:
 
           repo init -u https://github.com/LineageOS/android.git -b lineage-20.0 --git-lfs --no-clone-bundle
 
-      - name: Analizar manifiesto
+      - name: Comprobar integracion del dispositivo
         run: |
           cd ~/android/lineage
 
-          echo "=== GENERAR MANIFIESTO COMPLETO ==="
+          echo "=== GENERAR MANIFIESTO ==="
           repo manifest -o /tmp/lineage-manifest.xml
 
-          echo "=== NUMERO DE PROYECTOS ==="
-          grep -c '<project ' /tmp/lineage-manifest.xml
+          echo "=== ARBOL DEL DISPOSITIVO ==="
+          grep 'android_device_samsung_star2lte' /tmp/lineage-manifest.xml
 
-          echo "=== PRIMEROS PROYECTOS ==="
-          grep '<project ' /tmp/lineage-manifest.xml | head -n 15
+          echo "=== CONFIGURACION COMUN ==="
+          grep 'android_device_samsung_exynos9810-common' /tmp/lineage-manifest.xml
 
-          echo "=== TAMANO DEL DIRECTORIO REPO ==="
-          du -sh .repo
+          echo "=== KERNEL ==="
+          grep 'android_kernel_samsung_exynos9810' /tmp/lineage-manifest.xml
 
-          echo "=== ESPACIO DISPONIBLE ==="
-          df -h /
-
-          echo "=== ANALISIS FINALIZADO ==="
+          echo "=== COMPROBACION FINALIZADA ==="
