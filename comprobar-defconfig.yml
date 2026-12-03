@@ -1,0 +1,27 @@
+
+name: Comprobar configuracion del kernel S9+
+
+on:
+  workflow_dispatch:
+
+jobs:
+  comprobar:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Descargar y comprobar defconfig
+        run: |
+          echo "=== CONFIGURACION DEL KERNEL GALAXY S9+ ==="
+
+          curl -fsSL -o /tmp/defconfig https://raw.githubusercontent.com/LineageOS/android_kernel_samsung_exynos9810/lineage-20/arch/arm64/configs/exynos9810-star2lte_defconfig
+
+          echo "=== NUMERO DE LINEAS ==="
+          wc -l /tmp/defconfig
+
+          echo "=== OPCIONES PRINCIPALES ==="
+          grep -E 'CONFIG_ARM64=|CONFIG_ARCH_EXYNOS|CONFIG_EXYNOS' /tmp/defconfig | head -n 15
+
+          echo "=== PRIMERAS LINEAS DEL ARCHIVO ==="
+          sed -n '1,15p' /tmp/defconfig
+
+          echo "=== COMPROBACION FINALIZADA ==="
