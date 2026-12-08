@@ -14,7 +14,16 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y git curl python3 repo
+          echo "=== VERSION DE REPO ==="
           repo --version
+
+      - name: Recuperar descargas anteriores
+        uses: actions/cache/restore@v4
+        with:
+          path: android
+          key: lineage20-star2lte-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: |
+            lineage20-star2lte-${{ runner.os }}-
 
       - name: Inicializar LineageOS
         run: |
@@ -68,17 +77,27 @@ jobs:
           </manifest>
           EOF
 
-          echo "Manifiesto local preparado."
+          echo "=== MANIFIESTO LOCAL PREPARADO ==="
           cat .repo/local_manifests/star2lte.xml
+
+      - name: Comprobar manifiesto
+        run: |
+          cd android
+
+          echo "=== PROYECTOS DEL MANIFIESTO ==="
+          repo manifest -o /tmp/lineage-manifest.xml
+          grep -c '<project ' /tmp/lineage-manifest.xml || true
+
+          echo "=== PROYECTOS LOCALES ==="
+          repo list -p || true
 
       - name: Sincronizar codigo fuente
         run: |
           cd android
 
-          echo "=== PROYECTOS DEL MANIFIESTO ==="
-          repo list -p | wc -l
-
           echo "=== INICIO DE SINCRONIZACION ==="
+
+          set +e
           GIT_TERMINAL_PROMPT=0 repo sync \
             -c \
             --no-clone-bundle \
@@ -89,7 +108,10 @@ jobs:
             --verbose \
             -j2
 
-          echo "=== SINCRONIZACION FINALIZADA ==="
+          RESULTADO=$?
+          echo "=== CODIGO DE SALIDA: $RESULTADO ==="
+
+          exit "$RESULTADO"
 
       - name: Comprobar resultado y almacenamiento
         if: always()
@@ -104,3 +126,17 @@ jobs:
           if [ -d android/.repo/projects ]; then
             find android/.repo/projects -name '*.git' | wc -l
           fi
+
+          echo "=== DIRECTORIOS PRINCIPALES ==="
+          for DIR in device kernel vendor hardware; do
+            if [ -d "android/$DIR" ]; then
+              du -sh "android/$DIR"
+            fi
+          done
+
+      - name: Guardar descargas para la siguiente ejecucion
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: android
+          key: lineage20-star2lte-${{ runner.os }}-${{ github.run_id }}
