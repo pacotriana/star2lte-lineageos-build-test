@@ -1,0 +1,112 @@
+
+name: Compilar kernel Galaxy S9+
+
+on:
+  workflow_dispatch:
+
+jobs:
+  compilar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+
+    steps:
+      - name: Instalar dependencias
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            bc bison build-essential flex \
+            libssl-dev libelf-dev libncurses-dev \
+            python3 rsync
+
+      - name: Descargar codigo fuente del kernel
+        run: |
+          git clone --depth 1 --single-branch \
+            -b lineage-20 \
+            https://github.com/LineageOS/android_kernel_samsung_exynos9810.git \
+            kernel
+
+      - name: Descargar compiladores
+        run: |
+          mkdir -p toolchains
+
+          git clone --depth 1 --single-branch \
+            -b lineage-20.0 \
+            https://github.com/LineageOS/android_prebuilts_clang_kernel_linux-x86_clang-r416183b.git \
+            toolchains/clang
+
+          git clone --depth 1 --single-branch \
+            -b lineage-19.1 \
+            https://github.com/LineageOS/android_prebuilts_gcc_linux-x86_aarch64_aarch64-linux-android-4.9.git \
+            toolchains/gcc64
+
+          git clone --depth 1 --single-branch \
+            -b lineage-19.1 \
+            https://github.com/LineageOS/android_prebuilts_gcc_linux-x86_arm_arm-linux-androideabi-4.9.git \
+            toolchains/gcc32
+
+      - name: Comprobar herramientas
+        run: |
+          export PATH="$GITHUB_WORKSPACE/toolchains/clang/bin:$GITHUB_WORKSPACE/toolchains/gcc64/bin:$GITHUB_WORKSPACE/toolchains/gcc32/bin:$PATH"
+          export LD_LIBRARY_PATH="$GITHUB_WORKSPACE/toolchains/clang/lib64:${LD_LIBRARY_PATH:-}"
+
+          echo "=== VERSION DE CLANG ==="
+          clang --version
+
+          echo "=== COMPILADOR ARM64 ==="
+          aarch64-linux-android-gcc --version
+
+          echo "=== COMPILADOR ARM32 ==="
+          arm-linux-androideabi-gcc --version
+
+          echo "=== ESPACIO DISPONIBLE ==="
+          df -h /
+
+      - name: Preparar configuracion del kernel
+        run: |
+          export PATH="$GITHUB_WORKSPACE/toolchains/clang/bin:$GITHUB_WORKSPACE/toolchains/gcc64/bin:$GITHUB_WORKSPACE/toolchains/gcc32/bin:$PATH"
+          export LD_LIBRARY_PATH="$GITHUB_WORKSPACE/toolchains/clang/lib64:${LD_LIBRARY_PATH:-}"
+
+          make -C kernel O="$GITHUB_WORKSPACE/out" \
+            ARCH=arm64 \
+            CROSS_COMPILE=aarch64-linux-android- \
+            CROSS_COMPILE_ARM32=arm-linux-androideabi- \
+            CLANG_TRIPLE=aarch64-linux-gnu- \
+            CC=clang \
+            exynos9810-star2lte_defconfig
+
+          echo "=== CONFIGURACION GENERADA ==="
+          grep -E 'CONFIG_ARM64=y|CONFIG_ARCH_EXYNOS=y|CONFIG_EXYNOS_SOC_NAME="9810"' out/.config
+
+      - name: Compilar kernel
+        run: |
+          export PATH="$GITHUB_WORKSPACE/toolchains/clang/bin:$GITHUB_WORKSPACE/toolchains/gcc64/bin:$GITHUB_WORKSPACE/toolchains/gcc32/bin:$PATH"
+          export LD_LIBRARY_PATH="$GITHUB_WORKSPACE/toolchains/clang/lib64:${LD_LIBRARY_PATH:-}"
+
+          make -C kernel O="$GITHUB_WORKSPACE/out" \
+            ARCH=arm64 \
+            CROSS_COMPILE=aarch64-linux-android- \
+            CROSS_COMPILE_ARM32=arm-linux-androideabi- \
+            CLANG_TRIPLE=aarch64-linux-gnu- \
+            CC=clang \
+            -j2 Image dtbs
+
+          echo "=== IMAGEN GENERADA ==="
+          ls -lh out/arch/arm64/boot/Image
+
+          echo "=== ARCHIVOS DTB ==="
+          find out/arch/arm64/boot/dts/exynos \
+            -type f -name '*.dtb' -print | sort | sed -n '1,10p'
+
+          echo "=== COMPILACION FINALIZADA ==="
+
+      - name: Guardar resultados
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kernel-star2lte-lineage20
+          path: |
+            out/.config
+            out/arch/arm64/boot/Image
+            out/arch/arm64/boot/dts/exynos/*.dtb
+          if-no-files-found: warn
+          retention-days: 7
