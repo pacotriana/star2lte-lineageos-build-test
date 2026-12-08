@@ -15,17 +15,16 @@ jobs:
 
           curl -fsSL -o /tmp/kernel.mk https://raw.githubusercontent.com/LineageOS/android_vendor_lineage/lineage-20.0/build/tasks/kernel.mk
 
-          echo "=== 1. VARIABLES DE CONFIGURACION ==="
-          sed -n '19,35p' /tmp/kernel.mk
-          sed -n '72,80p' /tmp/kernel.mk
+          echo "=== 1. VARIABLES DEL KERNEL ==="
+          grep -n -E 'TARGET_KERNEL_CONFIG|TARGET_KERNEL_SOURCE|BOARD_KERNEL_IMAGE_NAME' /tmp/kernel.mk
 
-          echo "=== 2. LOCALIZACION DEL DEFCONFIG ==="
-          sed -n '97,106p' /tmp/kernel.mk
+          echo "=== 2. CONFIGURACION DEFCONFIG ==="
+          grep -n -A 12 -B 4 'make-kernel-config' /tmp/kernel.mk
 
-          echo "=== 3. PREPARACION DE LA CONFIGURACION ==="
-          sed -n '279,314p' /tmp/kernel.mk
+          echo "=== 3. GENERACION DE LA CONFIGURACION ==="
+          grep -n -A 15 -B 4 'Generate kernel .config' /tmp/kernel.mk
 
-          echo "=== 4. GENERACION DEL KERNEL ==="
-          sed -n '416,428p' /tmp/kernel.mk
+          echo "=== 4. REGLAS DE COMPILACION ==="
+          grep -n -E 'TARGET_PREBUILT_INT_KERNEL|KERNEL_CONFIG|make-kernel-target|Image.gz|Image' /tmp/kernel.mk | head -n 30
 
           echo "=== COMPROBACION FINALIZADA ==="
