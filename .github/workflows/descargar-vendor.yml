@@ -1,0 +1,38 @@
+
+name: Descargar vendor Samsung
+
+on:
+  workflow_dispatch:
+
+jobs:
+  vendor:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Descargar vendor Galaxy S9+
+        run: |
+          git clone --depth 1 -b thirteen \
+            https://github.com/OuiouiTrees/vendor_samsung_star2lte.git \
+            vendor/samsung/star2lte
+
+      - name: Descargar vendor común Exynos
+        run: |
+          git clone --depth 1 -b thirteen-erofs \
+            https://github.com/OuiouiTrees/vendor_samsung_exynos9810-common.git \
+            vendor/samsung/exynos9810-common
+
+      - name: Comprobar archivos
+        run: |
+          echo "=== VENDOR STAR2LTE ==="
+          ls -lh vendor/samsung/star2lte
+
+          echo "=== VENDOR EXYNOS9810 ==="
+          ls -lh vendor/samsung/exynos9810-common
+
+          echo "=== ESPACIO UTILIZADO ==="
+          du -sh vendor/samsung/*
+
+          echo "=== ESPACIO DISPONIBLE ==="
+          df -h /
+
+          echo "DESCARGA FINALIZADA"
