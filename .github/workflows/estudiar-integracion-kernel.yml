@@ -1,0 +1,31 @@
+
+name: Estudiar integracion del kernel
+
+on:
+  workflow_dispatch:
+
+jobs:
+  comprobar:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Consultar sistema de compilacion
+        run: |
+          echo "=== SISTEMA DE COMPILACION LINEAGEOS 20 ==="
+
+          curl -fsSL -o /tmp/kernel.mk https://raw.githubusercontent.com/LineageOS/android_vendor_lineage/lineage-20.0/build/tasks/kernel.mk
+
+          echo "=== 1. VARIABLES DE CONFIGURACION ==="
+          sed -n '19,35p' /tmp/kernel.mk
+          sed -n '72,80p' /tmp/kernel.mk
+
+          echo "=== 2. LOCALIZACION DEL DEFCONFIG ==="
+          sed -n '97,106p' /tmp/kernel.mk
+
+          echo "=== 3. PREPARACION DE LA CONFIGURACION ==="
+          sed -n '279,314p' /tmp/kernel.mk
+
+          echo "=== 4. GENERACION DEL KERNEL ==="
+          sed -n '416,428p' /tmp/kernel.mk
+
+          echo "=== COMPROBACION FINALIZADA ==="
