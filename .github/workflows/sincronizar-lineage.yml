@@ -82,7 +82,6 @@ jobs:
             --no-tags \
             --optimized-fetch \
             --prune \
-            --depth=1 \
             -j2
 
       - name: Comprobar resultado y almacenamiento
