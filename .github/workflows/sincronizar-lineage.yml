@@ -1,0 +1,98 @@
+
+name: Sincronizar LineageOS 20 Galaxy S9+
+
+on:
+  workflow_dispatch:
+
+jobs:
+  sincronizar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+
+    steps:
+      - name: Preparar herramientas
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git curl python3
+
+      - name: Inicializar LineageOS
+        run: |
+          mkdir -p android
+          cd android
+
+          repo init \
+            -u https://github.com/LineageOS/android.git \
+            -b lineage-20.0 \
+            --depth=1 \
+            --no-clone-bundle \
+            --no-tags
+
+      - name: Añadir manifiesto del Galaxy S9+
+        run: |
+          cd android
+          mkdir -p .repo/local_manifests
+
+          cat > .repo/local_manifests/star2lte.xml <<'EOF'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <manifest>
+            <remote name="star2lte" fetch="https://github.com/" />
+
+            <project name="LineageOS/android_device_samsung_star2lte"
+              path="device/samsung/star2lte"
+              remote="star2lte" revision="lineage-20"/>
+
+            <project name="LineageOS/android_device_samsung_exynos9810-common"
+              path="device/samsung/exynos9810-common"
+              remote="star2lte" revision="lineage-20"/>
+
+            <project name="LineageOS/android_kernel_samsung_exynos9810"
+              path="kernel/samsung/exynos9810"
+              remote="star2lte" revision="lineage-20"/>
+
+            <project name="OuiouiTrees/vendor_samsung_star2lte"
+              path="vendor/samsung/star2lte"
+              remote="star2lte" revision="thirteen"/>
+
+            <project name="OuiouiTrees/vendor_samsung_exynos9810-common"
+              path="vendor/samsung/exynos9810-common"
+              remote="star2lte" revision="thirteen-erofs"/>
+
+            <project name="LineageOS/android_hardware_samsung"
+              path="hardware/samsung"
+              remote="star2lte" revision="lineage-20"/>
+
+            <project name="LineageOS/android_device_samsung_slsi_sepolicy"
+              path="device/samsung_slsi/sepolicy"
+              remote="star2lte" revision="lineage-20"/>
+          </manifest>
+          EOF
+
+          echo "Manifiesto local creado."
+          cat .repo/local_manifests/star2lte.xml
+
+      - name: Sincronizar codigo fuente
+        run: |
+          cd android
+
+          repo sync \
+            -c \
+            --no-clone-bundle \
+            --no-tags \
+            --optimized-fetch \
+            --prune \
+            --depth=1 \
+            -j2
+
+      - name: Comprobar resultado y almacenamiento
+        if: always()
+        run: |
+          echo "=== ESPACIO DISPONIBLE ==="
+          df -h /
+
+          echo "=== TAMANO DEL CODIGO ==="
+          du -sh android 2>/dev/null || true
+
+          echo "=== PROYECTOS DESCARGADOS ==="
+          if [ -d android/.repo/projects ]; then
+            find android/.repo/projects -name '*.git' | wc -l
+          fi
